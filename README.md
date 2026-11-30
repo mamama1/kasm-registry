@@ -6,8 +6,9 @@ workspace images. Built from the
 (schema **1.1**).
 
 This repo is a **catalog of metadata only** — it does not host container images. Each
-workspace's `workspace.json` points at an image hosted on a container registry
-(`ghcr.io/mamama1/...`). GitHub Actions builds this repo into a static site published to
+workspace's `workspace.json` points at an image hosted on NNET-IT's internal container registry
+(`git.void.ne-mail.net/nnet-it/...`), which is only reachable from inside the NNET-IT network. The
+catalog is public, but the images can only be pulled there. GitHub Actions builds this repo into a static site published to
 GitHub Pages; Kasm reads that site.
 
 KASM-REGISTRY-DISCOVERY-IDENTIFIER
@@ -27,7 +28,7 @@ If a workspace's image is on a **private** registry, first add pull credentials 
 
 | Workspace | Image | Notes |
 |-----------|-------|-------|
-| Ubuntu Noble (Intel Arc Battlemage) | `ghcr.io/mamama1/kasm-ubuntu-noble-desktop-battlemage:1.19.0` | Needs an Intel Arc GPU agent with `/dev/dri/renderD128` passthrough (render gid `993`). Source: [kasm-ubuntu-noble-desktop-battlemage](https://github.com/mamama1/kasm-ubuntu-noble-desktop-battlemage). |
+| Ubuntu Noble (Intel Arc Battlemage) | `git.void.ne-mail.net/nnet-it/kasm-ubuntu-desktop-battlemage:1.19.0` | Needs an Intel Arc GPU agent with `/dev/dri/renderD128` passthrough (render gid `993`). Source and build: internal repo `NNET-IT/kasm-ubuntu-desktop-battlemage`. |
 
 ## Image updates (how new builds reach Kasm)
 
@@ -37,7 +38,7 @@ So the tag you reference decides the behaviour:
 
 - **Moving tag** (e.g. `:1.19.0`, the default here): new CI builds that overwrite the tag
   roll out **automatically** to new sessions within the hour — no edits to this repo.
-- **Immutable tag** (e.g. `:1.19.0-20260709`): pins to one exact build. To change it you edit
+- **Immutable tag** (e.g. `:1.19.0-20261130.7`): pins to one exact build. To change it you edit
   `compatibility[].image` and commit; the workspace's folder hash changes and Kasm shows
   **"update available"** on the installed workspace for you to apply.
 
@@ -46,7 +47,7 @@ add a workspace — not for routine image refreshes.
 
 ## Adding a new workspace
 
-1. Push the built image to `ghcr.io/mamama1/<name>:<tag>` (public, or private + Kasm creds).
+1. Publish the image as `git.void.ne-mail.net/nnet-it/<name>:<tag>` (built by Gitea Actions).
 2. Copy `workspaces/<Name>/` — edit `workspace.json` (schema 1.1: `friendly_name`,
    `description`, `image_src`, `architecture`, `compatibility[]` with `version` +
    `image` + `uncompressed_size_mb`; optional `run_config`/`exec_config`, `categories`,
